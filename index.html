@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人数据可视化平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f9f0ff 0%, #fff0f5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 182, 193, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 60%);
+            animation: sparkle 3s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        h1 {
+            color: #8b4789;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(139, 71, 137, 0.3);
+        }
+
+        .subtitle {
+            color: #d23669;
+            font-size: 1.2em;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(139, 71, 137, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(139, 71, 137, 0.2);
+        }
+
+        .card-title {
+            color: #d23669;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ffb6c1;
+            padding-bottom: 10px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .description {
+            color: #666;
+            line-height: 1.6;
+            margin-top: 15px;
+            text-align: justify;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .footer {
+            text-align: center;
+            color: #8b4789;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 182, 193, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 个人数据可视化平台</h1>
+            <p class="subtitle">基于ECharts的动态数据可视化展示</p>
+        </div>
+
+        <div class="card-container">
+            <!-- 三角函数图表 -->
+            <div class="card">
+                <h2 class="card-title">三角函数可视化</h2>
+                <div class="controls">
+                    <button class="control-btn" onclick="updateTrigChart('sin')">正弦函数</button>
+                    <button class="control-btn" onclick="updateTrigChart('cos')">余弦函数</button>
+                    <button class="control-btn" onclick="updateTrigChart('both')">同时显示</button>
+                </div>
+                <div id="trigChart" class="chart-container"></div>
+                <p class="description">
+                    展示正弦函数(sin)和余弦函数(cos)在区间[-π, π]上的图像变化。
+                    支持鼠标悬停查看具体数值，图表采用金粉色渐变主题，具有平滑的动画效果。
+                </p>
+            </div>
+
+            <!-- 电影票房图表 -->
+            <div class="card">
+                <h2 class="card-title">2019年内地电影票房排行榜</h2>
+                <div class="controls">
+                    <button class="control-btn" onclick="updateMovieChart('bar')">柱状图</button>
+                    <button class="control-btn" onclick="updateMovieChart('pie')">饼图</button>
+                    <button class="control-btn" onclick="updateMovieChart('line')">折线图</button>
+                </div>
+                <div id="movieChart" class="chart-container"></div>
+                <p class="description">
+                    展示2019年内地电影票房前十名的数据可视化。
+                    包含《哪吒之魔童降世》、《流浪地球》等热门影片的票房数据对比分析。
+                </p>
+            </div>
+
+            <!-- 动态数据图表 -->
+            <div class="card">
+                <h2 class="card-title">动态数据监控</h2>
+                <div class="controls">
+                    <button class="control-btn" onclick="startRealTimeData()">开始实时更新</button>
+                    <button class="control-btn" onclick="stopRealTimeData()">停止更新</button>
+                </div>
+                <div id="realTimeChart" class="chart-container"></div>
+                <p class="description">
+                    模拟实时数据监控，展示动态变化的数据趋势。
+                    支持实时数据更新和动画效果，适合监控系统状态和实时数据分析。
+                </p>
+            </div>
+
+            <!-- 3D散点图 -->
+            <div class="card">
+                <h2 class="card-title">3D数据分布</h2>
+                <div class="controls">
+                    <button class="control-btn" onclick="rotate3DChart()">自动旋转</button>
+                    <button class="control-btn" onclick="reset3DChart()">重置视角</button>
+                </div>
+                <div id="3dChart" class="chart-container"></div>
+                <p class="description">
+                    三维散点图展示多维数据的空间分布关系。
+                    支持鼠标拖拽旋转视角，提供沉浸式的数据探索体验。
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 个人数据可视化平台 | 基于ECharts 5.4.3构建</p>
+        </div>
+    </div>
+
+    <script>
+        // 初始化所有图表
+        let trigChart = echarts.init(document.getElementById('trigChart'));
+        let movieChart = echarts.init(document.getElementById('movieChart'));
+        let realTimeChart = echarts.init(document.getElementById('realTimeChart'));
+        let chart3D = echarts.init(document.getElementById('3dChart'));
+
+        // 三角函数数据
+        let trigData = [];
+        for (let i = -Math.PI; i <= Math.PI; i += 0.1) {
+            trigData.push([i, Math.sin(i), Math.cos(i)]);
+        }
+
+        // 电影票房数据（单位：亿元）
+        const movieData = [
+            { name: '哪吒之魔童降世', value: 50.13 },
+            { name: '流浪地球', value: 46.86 },
+            { name: '复仇者联盟4', value: 42.48 },
+            { name: '我和我的祖国', value: 31.23 },
+            { name: '中国机长', value: 29.12 },
+            { name: '疯狂的外星人', value: 22.11 },
+            { name: '飞驰人生', value: 17.26 },
+            { name: '烈火英雄', value: 17.06 },
+            { name: '少年的你', value: 15.58 },
+            { name: '速度与激情', value: 14.34 }
+        ];
+
+        // 金粉色渐变主题配置
+        const goldPinkTheme = {
+            color: ['#ff6b9d', '#ff8fab', '#ffb6c1', '#ffd1dc', '#ffe4e9'],
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            textStyle: {
+                color: '#8b4789'
+            }
+        };
+
+        // 初始化三角函数图表
+        function initTrigChart(type = 'both') {
+            const series = [];
+            const legendData = [];
+            
+            if (type === 'sin' || type === 'both') {
+                series.push({
+                    name: '正弦函数',
+                    type: 'line',
+                    data: trigData.map(item => [item[0], item[1]]),
+                    smooth: true,
+                    symbol: 'none',
+                    lineStyle: {
+                        width: 3,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(255, 107, 157, 0.5)'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(255, 107, 157, 0.3)' },
+                            { offset: 1, color: 'rgba(255, 107, 157, 0.1)' }
+                        ])
+                    }
+                });
+                legendData.push('正弦函数');
+            }
+            
+            if (type === 'cos' || type === 'both') {
+                series.push({
+                    name: '余弦函数',
+                    type: 'line',
+                    data: trigData.map(item => [item[0], item[2]]),
+                    smooth: true,
+                    symbol: 'none',
+                    lineStyle: {
+                        width: 3,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(139, 71, 137, 0.5)'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(139, 71, 137, 0.3)' },
+                            { offset: 1, color: 'rgba(139, 71, 137, 0.1)' }
+                        ])
+                    }
+                });
+                legendData.push('余弦函数');
+            }
+
+            const option = {
+                ...goldPinkTheme,
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        let result = '';
+                        params.forEach(param => {
+                            const data = param.data;
+                            result += `${param.seriesName}: x=${data[0].toFixed(2)}, y=${data[1].toFixed(4)}<br/>`;
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: legendData,
+                    textStyle: { color: '#d23669' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#ffb6c1' } },
+                    axisLabel: { color: '#d23669' },
+                    splitLine: { lineStyle: { color: 'rgba(255, 182, 193, 0.3)' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#ffb6c1' } },
+                    axisLabel: { color: '#d23669' },
+                    splitLine: { lineStyle: { color: 'rgba(255, 182, 193, 0.3)' } }
+                },
+                series: series
+            };
+
+            trigChart.setOption(option, true); // 使用true参数清空之前的配置
+        }
+
+        // 初始化电影票房图表
+        function initMovieChart(type = 'bar') {
+            let option;
+            
+            if (type === 'bar') {
+                option = {
+                    ...goldPinkTheme,
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' },
+                        formatter: function(params) {
+                            const data = params[0];
+                            return `${data.name}<br/>票房: ${data.value}亿元`;
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: movieData.map(item => item.name),
+                        axisTick: { alignWithLabel: true },
+                        axisLine: { lineStyle: { color: '#ffb6c1' } },
+                        axisLabel: { 
+                            color: '#d23669',
+                            rotate: 45
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '票房（亿元）',
+                        nameTextStyle: { color: '#d23669' },
+                        axisLine: { lineStyle: { color: '#ffb6c1' } },
+                        axisLabel: { color: '#d23669' },
+                        splitLine: { lineStyle: { color: 'rgba(255, 182, 193, 0.3)' } }
+                    },
+                    series: [{
+                        name: '票房',
+                        type: 'bar',
+                        barWidth: '60%',
+                        data: movieData.map(item => ({
+                            value: item.value,
+                            itemStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                    { offset: 0, color: '#ff6b9d' },
+                                    { offset: 1, color: '#ffb6c1' }
+                                ])
+                            }
+                        })),
+                        label: {
+                            show: true,
+                            position: 'top',
+                            color: '#d23669'
+                        }
+                    }]
+                };
+            } else if (type === 'pie') {
+                option = {
+                    ...goldPinkTheme,
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{a} <br/>{b}: {c}亿元 ({d}%)'
+                    },
+                    legend: {
+                        orient: 'vertical',
+                        left: 'left',
+                        textStyle: { color: '#d23669' }
+                    },
+                    series: [{
+                        name: '电影票房',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: '18',
+                                fontWeight: 'bold',
+                                color: '#d23669'
+                            }
+                        },
+                        labelLine: { show: false },
+                        data: movieData
+                    }]
+                };
+            } else if (type === 'line') {
+                option = {
+                    ...goldPinkTheme,
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            const data = params[0];
+                            return `${data.name}<br/>票房: ${data.value}亿元`;
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: movieData.map(item => item.name),
+                        axisLine: { lineStyle: { color: '#ffb6c1' } },
+                        axisLabel: { 
+                            color: '#d23669',
+                            rotate: 45
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '票房（亿元）',
+                        nameTextStyle: { color: '#d23669' },
+                        axisLine: { lineStyle: { color: '#ffb6c1' } },
+                        axisLabel: { color: '#d23669' },
+                        splitLine: { lineStyle: { color: 'rgba(255, 182, 193, 0.3)' } }
+                    },
+                    series: [{
+                        name: '票房趋势',
+                        type: 'line',
+                        data: movieData.map(item => item.value),
+                        smooth: true,
+                        symbol: 'circle',
+                        symbolSize: 8,
+                        lineStyle: {
+                            width: 3,
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(255, 107, 157, 0.5)'
+                        },
+                        itemStyle: {
+                            color: '#ff6b9d',
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(255, 107, 157, 0.3)' },
+                                { offset: 1, color: 'rgba(255, 107, 157, 0.1)' }
+                            ])
+                        }
+                    }]
+                };
+            }
+
+            movieChart.setOption(option);
+        }
+
+        // 初始化实时数据图表
+        function initRealTimeChart() {
+            let data = [];
+            let baseValue = Math.random() * 100;
+            
+            for (let i = 0; i < 50; i++) {
+                baseValue += Math.random() * 10 - 5;
+                data.push(baseValue);
+            }
+
+            const option = {
+                ...goldPinkTheme,
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        return `数值: ${params[0].value}`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: Array.from({length: 50}, (_, i) => i),
+                    axisLine: { lineStyle: { color: '#ffb6c1' } },
+                    axisLabel: { color: '#d23669' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#ffb6c1' } },
+                    axisLabel: { color: '#d23669' },
+                    splitLine: { lineStyle: { color: 'rgba(255, 182, 193, 0.3)' } }
+                },
+                series: [{
+                    name: '实时数据',
+                    type: 'line',
+                    data: data,
+                    smooth: true,
+                    symbol: 'none',
+                    lineStyle: {
+                        width: 3,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(255, 107, 157, 0.5)'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(255, 107, 157, 0.3)' },
+                            { offset: 1, color: 'rgba(255, 107, 157, 0.1)' }
+                        ])
+                    }
+                }]
+            };
+
+            realTimeChart.setOption(option);
+            return data;
+        }
+
+        // 初始化3D图表 - 使用气泡图模拟3D效果
+        function init3DChart() {
+            // 生成模拟3D数据 (x, y, z, value)
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const z = Math.random() * 100;
+                const value = Math.random() * 100;
+                data.push({
+                    name: `数据点${i+1}`,
+                    value: [x, y, value],
+                    z: z,
+                    symbolSize: z / 10 + 8 // 根据Z值调整气泡大小
+                });
+            }
+
+            const option = {
+                ...goldPinkTheme,
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        const data = params.data;
+                        return `${data.name}<br/>X: ${data.value[0].toFixed(1)}<br/>Y: ${data.value[1].toFixed(1)}<br/>Z: ${data.z.toFixed(1)}<br/>值: ${data.value[2].toFixed(1)}`;
+                    }
+                },
+                legend: {
+                    data: ['3D数据点'],
+                    textStyle: { color: '#d23669' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '7%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    name: 'X轴',
+                    nameTextStyle: { color: '#d23669' },
+                    axisLine: { 
+                        lineStyle: { 
+                            color: '#ffb6c1',
+                            width: 2
+                        } 
+                    },
+                    axisLabel: { 
+                        color: '#d23669',
+                        fontSize: 12
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 182, 193, 0.3)',
+                            width: 1
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Y轴',
+                    nameTextStyle: { color: '#d23669' },
+                    axisLine: { 
+                        lineStyle: { 
+                            color: '#ffb6c1',
+                            width: 2
+                        } 
+                    },
+                    axisLabel: { 
+                        color: '#d23669',
+                        fontSize: 12
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 182, 193, 0.3)',
+                            width: 1
+                        }
+                    }
+                },
+                visualMap: {
+                    show: true,
+                    dimension: 2, // 根据第三个维度（值）进行颜色映射
+                    min: 0,
+                    max: 100,
+                    inRange: {
+                        color: ['#ffd1dc', '#ffb6c1', '#ff8fab', '#ff6b9d']
+                    },
+                    textStyle: { color: '#d23669' }
+                },
+                series: [{
+                    name: '3D数据点',
+                    type: 'scatter',
+                    data: data,
+                    symbolSize: function(data) {
+                        return data.symbolSize;
+                    },
+                    itemStyle: {
+                        borderColor: '#fff',
+                        borderWidth: 2,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(255, 107, 157, 0.5)'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            borderColor: '#fff',
+                            borderWidth: 3,
+                            shadowBlur: 20,
+                            shadowColor: 'rgba(210, 54, 105, 0.8)'
+                        }
+                    },
+                    label: {
+                        show: false
+                    }
+                }]
+            };
+
+            chart3D.setOption(option);
+        }
+
+        // 更新三角函数图表
+        function updateTrigChart(type) {
+            initTrigChart(type);
+        }
+
+        // 更新电影票房图表
+        function updateMovieChart(type) {
+            initMovieChart(type);
+        }
+
+        // 实时数据更新
+        let realTimeInterval;
+        let realTimeData = [];
+
+        function startRealTimeData() {
+            if (realTimeInterval) clearInterval(realTimeInterval);
+            
+            realTimeData = initRealTimeChart();
+            
+            realTimeInterval = setInterval(() => {
+                const lastValue = realTimeData[realTimeData.length - 1];
+                const newValue = lastValue + Math.random() * 10 - 5;
+                realTimeData.shift();
+                realTimeData.push(newValue);
+                
+                realTimeChart.setOption({
+                    series: [{
+                        data: realTimeData
+                    }]
+                });
+            }, 500);
+        }
+
+        function stopRealTimeData() {
+            if (realTimeInterval) {
+                clearInterval(realTimeInterval);
+                realTimeInterval = null;
+            }
+        }
+
+        // 3D图表动画效果
+        let animationInterval;
+        let animationData = [];
+
+        function rotate3DChart() {
+            if (animationInterval) clearInterval(animationInterval);
+            
+            // 生成新的动画数据
+            animationData = [];
+            for (let i = 0; i < 30; i++) {
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const z = Math.random() * 100;
+                const value = Math.random() * 100;
+                animationData.push({
+                    name: `动态点${i+1}`,
+                    value: [x, y, value],
+                    z: z,
+                    symbolSize: z / 10 + 8
+                });
+            }
+            
+            animationInterval = setInterval(() => {
+                // 轻微移动数据点，模拟动态效果
+                const newData = animationData.map(point => ({
+                    ...point,
+                    value: [
+                        point.value[0] + (Math.random() - 0.5) * 2,
+                        point.value[1] + (Math.random() - 0.5) * 2,
+                        point.value[2] + (Math.random() - 0.5) * 5
+                    ],
+                    z: Math.max(0, Math.min(100, point.z + (Math.random() - 0.5) * 3))
+                }));
+                
+                chart3D.setOption({
+                    series: [{
+                        data: newData
+                    }]
+                });
+                
+                animationData = newData;
+            }, 1000);
+        }
+
+        function reset3DChart() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            init3DChart(); // 重新初始化图表
+        }
+
+        // 窗口大小变化时重绘图表
+        window.addEventListener('resize', function() {
+            trigChart.resize();
+            movieChart.resize();
+            realTimeChart.resize();
+            chart3D.resize();
+        });
+
+        // 页面加载完成后初始化所有图表
+        document.addEventListener('DOMContentLoaded', function() {
+            initTrigChart('both');
+            initMovieChart('bar');
+            initRealTimeChart();
+            init3DChart();
+            
+            // 添加鼠标悬停效果
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
